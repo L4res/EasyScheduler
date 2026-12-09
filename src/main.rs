@@ -2,13 +2,14 @@
 
 use serde::Deserialize;
 use std::fs::OpenOptions;
-use std::io::Write;
+use std::io::{Cursor, Write};
 use std::os::windows::process::CommandExt;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::Arc;
 use tao::event::{Event, WindowEvent};
 use tao::event_loop::{ControlFlow, EventLoopBuilder};
-use tao::window::WindowBuilder;
+use tao::window::{Icon, WindowBuilder};
+use tao::platform::windows::WindowBuilderExtWindows;
 use wry::WebViewBuilder;
 
 use windows::Win32::System::Power::SetSuspendState;
@@ -23,6 +24,25 @@ enum IpcMessage {
     Cancel,
     #[serde(rename = "execute")]
     Execute { action: String },
+}
+
+fn load_app_icon() -> Option<Icon> {
+    let png_bytes = include_bytes!("../assets/easy-scheduler-logo.png");
+    let cursor = Cursor::new(png_bytes.as_slice());
+    let decoder = png::Decoder::new(cursor);
+    if let Ok(mut reader) = decoder.read_info() {
+        if let Some(size) = reader.output_buffer_size() {
+            let mut buf = vec![0; size];
+            if let Ok(_info) = reader.next_frame(&mut buf) {
+                let width = reader.info().width;
+                let height = reader.info().height;
+                if let Ok(icon) = Icon::from_rgba(buf, width, height) {
+                    return Some(icon);
+                }
+            }
+        }
+    }
+    None
 }
 
 fn log_dry_run(action: &str) {
@@ -90,13 +110,21 @@ fn main() {
     }
 
     let event_loop = EventLoopBuilder::new().build();
-    let window = WindowBuilder::new()
+    let app_icon = load_app_icon();
+
+    let mut window_builder = WindowBuilder::new()
         .with_title("Easy Scheduler")
         .with_inner_size(tao::dpi::LogicalSize::new(480.0, 720.0))
         .with_resizable(false)
-        .with_maximized(false)
-        .build(&event_loop)
-        .unwrap();
+        .with_maximized(false);
+
+    if let Some(ref icon) = app_icon {
+        window_builder = window_builder
+            .with_window_icon(Some(icon.clone()))
+            .with_taskbar_icon(Some(icon.clone()));
+    }
+
+    let window = window_builder.build(&event_loop).unwrap();
 
     let scheduled_action = Arc::new(AtomicBool::new(false));
     let scheduled_action_clone = scheduled_action.clone();
