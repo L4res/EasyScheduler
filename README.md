@@ -1,50 +1,36 @@
-# Easy Scheduler
+<p align="center">
+  <img src="assets/easy-scheduler-logo.png" alt="Easy Scheduler logo" width="112">
+</p>
 
-A native Windows application built in Rust, distributed as a single small executable with no installer and no external runtime files. It schedules 4 Windows actions via a timer: Shut down, Restart, Sleep, and Lock.
+<h1 align="center">Easy Scheduler</h1>
+
+<p align="center">Simple actions. Perfect timing.</p>
+
+A tiny Windows app, a single small `.exe`, that schedules a **shut down**, **restart**, **sleep** or **lock** after a set number of minutes.
+
+## Usage
+
+1. Pick the time (1 to 1440 minutes) with the stepper, the presets or by typing it.
+2. Click an action to schedule it.
+3. Click **Cancel Schedule** to abort. Closing the app also cancels it.
 
 ## Download
 
-Pre-built binaries for Windows (x64) are available on the [GitHub Releases](https://github.com/L4res/EasyScheduler/releases) page.
+Get the latest `.exe` from the [Releases](https://github.com/L4res/EasyScheduler/releases/latest) page. No installer needed.
 
-> **Note on Windows SmartScreen:** Because the executable is not digitally signed with a commercial code-signing certificate, Windows SmartScreen may display a warning ("Windows protected your PC") on first execution. Click **More info** and then **Run anyway** to launch the application.
+> The app is not code-signed, so Windows SmartScreen may warn you on first run.
+> It requires the WebView2 Runtime, which is already included in Windows 11 and most Windows 10 installs.
 
-## Requirements
+## Build
 
-- Rust (msvc toolchain)
-- Node.js (only required if regenerating `assets/index.html` via `tools/build_front.js`)
+Requires Rust with the MSVC toolchain.
 
-## Compiling for Production
-
-To compile an optimized release build with maximum size reduction (`opt-level = "z"`, LTO, stripped):
-
-```bash
+```
 cargo build --release
 ```
 
-The resulting executable will be located at `target/release/easy-scheduler.exe`.
+Use `--dry-run` to test without actually running any action; actions are only written to a log file.
 
-## Testing with Dry Run
+## Made with
 
-To test the application safely without actually executing system shut down, restart, sleep, or lock commands, start it with the `--dry-run` flag:
-
-```bash
-cargo run -- --dry-run
-```
-
-When triggered in dry-run mode, actions will write a log entry into `easy_scheduler.log` located right next to the executable instead of performing the actual OS action.
-
-## Releasing a New Version
-
-To release a new version of Easy Scheduler:
-
-1. Update the version number in `Cargo.toml`.
-2. Commit the change:
-   ```bash
-   git commit -am "Bump version to vX.Y.Z"
-   ```
-3. Create and push a git tag matching the version (e.g. `v1.0.0`):
-   ```bash
-   git tag v1.0.0
-   git push origin v1.0.0
-   ```
-   The GitHub Actions release workflow will automatically build the executable, generate checksums, and publish the release.
+Rust, `wry` and `tao`.
