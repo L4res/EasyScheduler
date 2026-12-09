@@ -1,0 +1,68 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: Build and Release
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Verify Version Match
+        shell: powershell
+        run: |
+          $tag = "${{ github.ref_name }}"
+          $expectedVersion = $tag -replace '^v', ''
+          
+          $cargoContent = Get-Content Cargo.toml -Raw
+          if ($cargoContent -match 'version\s*=\s*"([^"]+)"') {
+              $cargoVersion = $Matches[1]
+          } else {
+              Write-Error "Could not find version in Cargo.toml"
+              exit 1
+          }
+          
+          Write-Host "Tag: $tag (Expected version: $expectedVersion)"
+          Write-Host "Cargo.toml version: $cargoVersion"
+          
+          if ($cargoVersion -ne $expectedVersion) {
+              Write-Error "Version mismatch! Cargo.toml version ($cargoVersion) does not match tag version ($expectedVersion)."
+              exit 1
+          }
+
+      - name: Build Release
+        shell: powershell
+        run: cargo build --release
+
+      - name: Prepare Assets and Checksum
+        shell: powershell
+        run: |
+          $tag = "${{ github.ref_name }}"
+          $exeName = "EasyScheduler-$tag-windows-x64.exe"
+          Copy-Item "target/release/easy-scheduler.exe" -Destination $exeName
+          
+          $hash = (Get-FileHash -Path $exeName -Algorithm SHA256).Hash.ToLower()
+          "$hash  $exeName" | Out-File -Encoding utf8 -NoNewline "$exeName.sha256"
+          
+          Write-Host "Created asset: $exeName"
+          Write-Host "SHA256: $hash"
+
+      - name: Publish Release
+        shell: powershell
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          $tag = "${{ github.ref_name }}"
+          $exeName = "EasyScheduler-$tag-windows-x64.exe"
+          $shaName = "$exeName.sha256"
+          
+          gh release create $tag $exeName $shaName --title "Easy Scheduler $tag" --generate-notes
