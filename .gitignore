@@ -1,0 +1,4 @@
+/target
+Cargo.lock
+easy_scheduler.log
+tools/output.css

@@ -1,0 +1,451 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Easy Scheduler</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'brand-coral': '#F36240',
+        'brand-gold': '#FABC4C',
+        'brand-mint': '#86D8A2',
+        'ink': '#1F1B14',
+        'light-primary': '#AB2E10',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#FFDAD2',
+        'light-on-primary-container': '#3D0700',
+        'light-secondary': '#126C40',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#A1F5BD',
+        'light-on-secondary-container': '#00210F',
+        'light-tertiary': '#7B5500',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#FFDEAC',
+        'light-on-tertiary-container': '#281900',
+        'light-error': '#B22A2C',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD7',
+        'light-on-error-container': '#410004',
+        'light-background': '#FFF8F2',
+        'light-on-background': '#1F1B14',
+        'light-surface': '#FFF8F2',
+        'light-surface-dim': '#E2D9CD',
+        'light-surface-bright': '#FFFFFF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#FCF2E6',
+        'light-surface-container': '#F6ECE0',
+        'light-surface-container-high': '#F1E7DA',
+        'light-surface-container-highest': '#EBE1D5',
+        'light-on-surface': '#1F1B14',
+        'light-surface-variant': '#FEDBD3',
+        'light-on-surface-variant': '#59413B',
+        'light-outline': '#1F1B14',
+        'light-outline-variant': '#CEC5B9',
+        'light-inverse-surface': '#353028',
+        'light-inverse-on-surface': '#F9EFE3',
+        'light-inverse-primary': '#FFB4A3',
+        'light-shadow': '#1F1B14',
+        'light-scrim': '#1F1B14',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '16px',
+        'lg': '20px',
+        'xl': '28px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '40px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Fredoka"', 'sans-serif'],
+        'headline': ['"Fredoka"', 'sans-serif'],
+        'title': ['"Cabin"', 'sans-serif'],
+        'body': ['"Cabin"', 'sans-serif'],
+        'label': ['"Cabin"', 'sans-serif'],
+        'mono': ['"DM Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '46px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['30px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '700' }],
+        'body-md': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '700' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'mono-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '500' }],
+        'mono-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '500' }],
+        'mono-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&amp;family=Cabin:wght@500;600;700&amp;family=DM+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+  <style>
+    .dot-canvas {
+      background-image: radial-gradient(#CEC5B9 1.35px, transparent 1.35px);
+      background-size: 20px 20px;
+    }
+    .tactile-card {
+      box-shadow: 4px 4px 0 #1F1B14;
+    }
+    .tactile-btn {
+      box-shadow: 0 4px 0 #1F1B14;
+    }
+    .tactile-btn:hover:not(:disabled) {
+      transform: translateY(-1px);
+      box-shadow: 0 5px 0 #1F1B14;
+    }
+    .tactile-btn:active:not(:disabled) {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 #1F1B14;
+    }
+    .tactile-chip {
+      box-shadow: 0 3px 0 #1F1B14;
+    }
+    .tactile-chip:hover:not(:disabled) {
+      transform: translateY(-1px);
+      box-shadow: 0 4px 0 #1F1B14;
+    }
+    .tactile-chip:active:not(:disabled) {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 #1F1B14;
+    }
+    .tactile-card-interactive {
+      box-shadow: 0 4px 0 #1F1B14;
+    }
+    .tactile-card-interactive:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 0 #1F1B14;
+    }
+    .tactile-card-interactive:active {
+      transform: translateY(2px);
+      box-shadow: 0 2px 0 #1F1B14;
+    }
+    /* Remove native number input spinners */
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    input[type="number"] {
+      -moz-appearance: textfield;
+    }
+  </style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="dot-canvas min-h-[884px] w-full flex items-center justify-center p-gutter-md" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <main class="w-full max-w-md flex flex-col gap-gutter-md">
+
+      <!-- App Header -->
+      <header class="flex items-center justify-between gap-gutter-md px-1">
+        <div class="flex items-center gap-gutter-md">
+          <div class="tactile-chip flex h-12 w-12 shrink-0 items-center justify-center rounded-md border-2 border-light-outline bg-brand-coral text-ink">
+            <span class="material-symbols-outlined text-headline-md" aria-hidden="true">schedule</span>
+          </div>
+          <div class="flex flex-col">
+            <h1 class="font-headline text-headline-md text-light-on-surface tracking-tight whitespace-nowrap" data-design-text-token="headline-md">Easy Scheduler</h1>
+            <p class="font-body text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Simple actions. Perfect timing.</p>
+          </div>
+        </div>
+
+        <div id="header-badge" class="inline-flex items-center gap-1.5 rounded-full border-2 border-light-outline bg-light-surface-container-lowest px-3 py-1.5 text-light-on-surface">
+          <span id="header-dot" class="h-2.5 w-2.5 rounded-full bg-light-outline-variant"></span>
+          <span id="header-badge-text" class="font-body text-label-sm" data-design-text-token="label-sm">Ready</span>
+        </div>
+      </header>
+
+      <!-- Main Utility Surface (Clean elevated card without nested wireframe borders) -->
+      <section data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="tactile-card rounded-xl border-2 border-light-outline bg-light-surface-container-lowest p-gutter-lg flex flex-col gap-gutter-lg">
+        <!-- Time (minutes) Section -->
+        <div class="flex flex-col gap-gutter-md">
+          <div class="flex items-baseline justify-between gap-gutter-sm">
+            <h2 class="font-headline text-headline-md text-light-on-surface" data-design-text-token="headline-md">Time</h2>
+            <span id="eta-label" class="font-body text-label-sm text-light-on-surface-variant tabular-nums" data-design-text-token="label-sm">In 30 minutes</span>
+          </div>
+
+          <!-- Tactile Stepper + Numeric Display -->
+          <div class="rounded-lg bg-light-surface-container-low p-gutter-md flex items-center justify-between gap-gutter-md">
+            <button id="btn-minus" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Decrease 5 minutes" class="tactile-btn inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-md border-2 border-light-outline bg-light-surface-container-lowest text-light-on-surface transition-transform duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-outline">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">remove</span>
+            </button>
+
+            <label data-component-id="input-field-text" data-component-type="input-field" data-component-variant="text" class="flex flex-col items-center gap-0.5 flex-1">
+              <div class="flex items-baseline justify-center gap-1.5">
+                <input id="minutes-input" type="number" value="30" min="1" max="1440" aria-label="Time in minutes" class="w-16 border-0 bg-transparent p-0 text-center font-mono text-mono-lg text-light-on-surface tabular-nums focus:ring-0">
+                <span class="font-body text-title-md text-light-on-surface-variant" data-design-text-token="title-md">min</span>
+              </div>
+            </label>
+
+            <button id="btn-plus" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Increase 5 minutes" class="tactile-btn inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-md border-2 border-light-outline bg-light-surface-container-lowest text-light-on-surface transition-transform duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-outline">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">add</span>
+            </button>
+          </div>
+
+          <!-- Quick Preset Chips -->
+          <div class="grid grid-cols-4 gap-gutter-sm" role="group" aria-label="Time presets">
+            <button data-preset="15" data-component-id="chip-action" data-component-type="chip" data-component-variant="filter" aria-pressed="false" type="button" class="preset-chip tactile-chip inline-flex items-center justify-center rounded-full border-2 border-light-outline bg-light-surface-container-low px-2.5 py-2 text-light-on-surface transition-transform duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-outline">
+              <span class="font-mono text-label-lg tabular-nums whitespace-nowrap" data-design-text-token="label-lg">15 min</span>
+            </button>
+
+            <button data-preset="30" data-component-id="chip-filter-selected" data-component-type="chip" data-component-variant="filter" aria-pressed="true" type="button" class="preset-chip tactile-chip inline-flex items-center justify-center rounded-full border-2 border-light-outline bg-brand-coral px-2.5 py-2 text-ink transition-transform duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-outline">
+              <span class="font-mono text-label-lg tabular-nums whitespace-nowrap" data-design-text-token="label-lg">30 min</span>
+            </button>
+
+            <button data-preset="60" data-component-id="chip-action" data-component-type="chip" data-component-variant="filter" aria-pressed="false" type="button" class="preset-chip tactile-chip inline-flex items-center justify-center rounded-full border-2 border-light-outline bg-light-surface-container-low px-2.5 py-2 text-light-on-surface transition-transform duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-outline">
+              <span class="font-mono text-label-lg tabular-nums whitespace-nowrap" data-design-text-token="label-lg">60 min</span>
+            </button>
+
+            <button data-preset="120" data-component-id="chip-action" data-component-type="chip" data-component-variant="filter" aria-pressed="false" type="button" class="preset-chip tactile-chip inline-flex items-center justify-center rounded-full border-2 border-light-outline bg-light-surface-container-low px-2.5 py-2 text-light-on-surface transition-transform duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-outline">
+              <span class="font-mono text-label-lg tabular-nums whitespace-nowrap" data-design-text-token="label-lg">120 min</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Subtle Divider via Whitespace -->
+        <div class="h-px w-full bg-light-surface-container-highest" aria-hidden="true"></div>
+
+        <!-- Action Section -->
+        <div class="flex flex-col gap-gutter-md">
+          <div class="flex items-baseline justify-between gap-gutter-sm">
+            <h2 class="font-headline text-headline-md text-light-on-surface" data-design-text-token="headline-md">Action</h2>
+            <span class="font-body text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Click to schedule</span>
+          </div>
+
+          <div class="grid grid-cols-2 gap-gutter-sm">
+            <!-- Shut down -->
+            <button type="button" data-action="Shut down" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" class="action-card tactile-card-interactive rounded-md border-2 border-light-outline bg-light-surface-container-lowest p-3 flex items-center gap-2.5 text-left transition-transform duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-outline">
+              <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-sm border-2 border-light-outline bg-brand-coral text-ink">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">power_settings_new</span>
+              </div>
+              <span class="font-body text-title-md text-light-on-surface" data-design-text-token="title-md">Shut down</span>
+            </button>
+
+            <!-- Restart -->
+            <button type="button" data-action="Restart" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" class="action-card tactile-card-interactive rounded-md border-2 border-light-outline bg-light-surface-container-lowest p-3 flex items-center gap-2.5 text-left transition-transform duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-outline">
+              <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-sm border-2 border-light-outline bg-brand-gold text-ink">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">restart_alt</span>
+              </div>
+              <span class="font-body text-title-md text-light-on-surface" data-design-text-token="title-md">Restart</span>
+            </button>
+
+            <!-- Sleep (swapped to bottom-left) -->
+            <button type="button" data-action="Sleep" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" class="action-card tactile-card-interactive rounded-md border-2 border-light-outline bg-light-surface-container-lowest p-3 flex items-center gap-2.5 text-left transition-transform duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-outline">
+              <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-sm border-2 border-light-outline bg-brand-mint text-ink">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">dark_mode</span>
+              </div>
+              <span class="font-body text-title-md text-light-on-surface" data-design-text-token="title-md">Sleep</span>
+            </button>
+
+            <!-- Lock (replaces Hibernate in bottom-right) -->
+            <button type="button" data-action="Lock" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" class="action-card tactile-card-interactive rounded-md border-2 border-light-outline bg-light-surface-container-lowest p-3 flex items-center gap-2.5 text-left transition-transform duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-outline">
+              <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-sm border-2 border-light-outline bg-light-inverse-surface text-light-inverse-on-surface">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">lock</span>
+              </div>
+              <span class="font-body text-title-md text-light-on-surface" data-design-text-token="title-md">Lock</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Bottom Status & Cancel Bar -->
+      <footer class="flex flex-col gap-gutter-md">
+        <div id="status-banner" class="rounded-lg border-2 border-light-outline-variant bg-light-surface-container px-gutter-md py-3.5 flex items-center justify-between gap-gutter-md">
+          <div class="flex items-center gap-2.5">
+            <span id="status-icon" class="material-symbols-outlined text-title-md text-light-on-surface-variant" aria-hidden="true">schedule</span>
+            <span id="status-text" class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">No active schedule</span>
+          </div>
+          <span id="countdown-display" class="hidden font-mono text-mono-md text-light-on-secondary-container tabular-nums" data-design-text-token="mono-md">30:00</span>
+        </div>
+
+        <button id="btn-cancel" data-component-id="button-destructive" data-component-type="button" data-component-variant="destructive" type="button" disabled class="inline-flex w-full items-center justify-center gap-2 rounded-full border-2 border-light-outline-variant bg-light-surface-container-high px-5 py-3 text-light-on-surface cursor-not-allowed transition-transform duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-outline">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">close</span>
+          <span class="font-body text-label-lg" data-design-text-token="label-lg">Cancel Schedule</span>
+        </button>
+      </footer>
+
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      const minutesInput = document.getElementById('minutes-input');
+      const btnMinus = document.getElementById('btn-minus');
+      const btnPlus = document.getElementById('btn-plus');
+      const etaLabel = document.getElementById('eta-label');
+      const presetChips = document.querySelectorAll('.preset-chip');
+      const actionCards = document.querySelectorAll('.action-card');
+      const btnCancel = document.getElementById('btn-cancel');
+      const statusBanner = document.getElementById('status-banner');
+      const statusIcon = document.getElementById('status-icon');
+      const statusText = document.getElementById('status-text');
+      const countdownDisplay = document.getElementById('countdown-display');
+      const headerDot = document.getElementById('header-dot');
+      const headerBadgeText = document.getElementById('header-badge-text');
+
+      let activeTimer = null;
+      let remainingSeconds = 0;
+
+      function clampMinutes(val) {
+        const num = parseInt(val, 10);
+        if (isNaN(num) || num < 1) return 1;
+        if (num > 1440) return 1440;
+        return num;
+      }
+
+      function syncPresets(mins) {
+        presetChips.forEach((chip) => {
+          const preset = parseInt(chip.getAttribute('data-preset'), 10);
+          const isMatch = preset === mins;
+          chip.setAttribute('aria-pressed', isMatch ? 'true' : 'false');
+          if (isMatch) {
+            chip.classList.remove('bg-light-surface-container-low', 'text-light-on-surface');
+            chip.classList.add('bg-brand-coral', 'text-ink');
+          } else {
+            chip.classList.remove('bg-brand-coral', 'text-ink');
+            chip.classList.add('bg-light-surface-container-low', 'text-light-on-surface');
+          }
+        });
+        etaLabel.textContent = mins === 1 ? 'In 1 minute' : 'In ' + mins + ' minutes';
+      }
+
+      function formatTime(totalSec) {
+        const hrs = Math.floor(totalSec / 3600);
+        const mins = Math.floor((totalSec % 3600) / 60);
+        const secs = totalSec % 60;
+        if (hrs > 0) {
+          return String(hrs).padStart(2, '0') + ':' + String(mins).padStart(2, '0') + ':' + String(secs).padStart(2, '0');
+        }
+        return String(mins).padStart(2, '0') + ':' + String(secs).padStart(2, '0');
+      }
+
+      function setIdleState() {
+        if (activeTimer) {
+          clearInterval(activeTimer);
+          activeTimer = null;
+        }
+        remainingSeconds = 0;
+        statusBanner.className = 'rounded-lg border-2 border-light-outline-variant bg-light-surface-container px-gutter-md py-3.5 flex items-center justify-between gap-gutter-md';
+        statusIcon.textContent = 'schedule';
+        statusIcon.className = 'material-symbols-outlined text-title-md text-light-on-surface-variant';
+        statusText.textContent = 'No active schedule';
+        statusText.className = 'font-body text-body-md text-light-on-surface-variant';
+        countdownDisplay.classList.add('hidden');
+
+        btnCancel.disabled = true;
+        btnCancel.className = 'inline-flex w-full items-center justify-center gap-2 rounded-full border-2 border-light-outline-variant bg-light-surface-container-high px-5 py-3 text-light-on-surface cursor-not-allowed transition-transform duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-outline';
+
+        headerDot.className = 'h-2.5 w-2.5 rounded-full bg-light-outline-variant';
+        headerBadgeText.textContent = 'Ready';
+      }
+
+      function startSchedule(actionName) {
+        const mins = clampMinutes(minutesInput.value);
+        minutesInput.value = mins;
+        syncPresets(mins);
+
+        if (activeTimer) clearInterval(activeTimer);
+        remainingSeconds = mins * 60;
+
+        statusBanner.className = 'rounded-lg border-2 border-light-outline bg-light-secondary-container px-gutter-md py-3.5 flex items-center justify-between gap-gutter-md';
+        statusIcon.textContent = 'check_circle';
+        statusIcon.className = 'material-symbols-outlined text-title-md text-light-on-secondary-container';
+        statusText.textContent = actionName + ' scheduled';
+        statusText.className = 'font-body text-body-md text-light-on-secondary-container font-bold';
+        countdownDisplay.textContent = formatTime(remainingSeconds);
+        countdownDisplay.classList.remove('hidden');
+
+        btnCancel.disabled = false;
+        btnCancel.className = 'tactile-btn inline-flex w-full items-center justify-center gap-2 rounded-full border-2 border-light-outline bg-light-error-container px-5 py-3 text-light-on-error-container cursor-pointer transition-transform duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-outline';
+
+        headerDot.className = 'h-2.5 w-2.5 rounded-full bg-light-secondary';
+        headerBadgeText.textContent = 'Active';
+
+        activeTimer = setInterval(() => {
+          if (remainingSeconds > 0) {
+            remainingSeconds -= 1;
+            countdownDisplay.textContent = formatTime(remainingSeconds);
+          } else {
+            setIdleState();
+          }
+        }, 1000);
+      }
+
+      btnMinus.addEventListener('click', () => {
+        const next = clampMinutes(parseInt(minutesInput.value || '30', 10) - 5);
+        minutesInput.value = next;
+        syncPresets(next);
+      });
+
+      btnPlus.addEventListener('click', () => {
+        const next = clampMinutes(parseInt(minutesInput.value || '30', 10) + 5);
+        minutesInput.value = next;
+        syncPresets(next);
+      });
+
+      minutesInput.addEventListener('input', () => {
+        const val = parseInt(minutesInput.value, 10);
+        if (!isNaN(val) && val >= 1 && val <= 1440) {
+          syncPresets(val);
+        }
+      });
+
+      presetChips.forEach((chip) => {
+        chip.addEventListener('click', () => {
+          const mins = parseInt(chip.getAttribute('data-preset'), 10);
+          minutesInput.value = mins;
+          syncPresets(mins);
+        });
+      });
+
+      actionCards.forEach((card) => {
+        const trigger = () => {
+          const actionName = card.getAttribute('data-action');
+          startSchedule(actionName);
+        };
+        card.addEventListener('click', trigger);
+        card.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            trigger();
+          }
+        });
+      });
+
+      btnCancel.addEventListener('click', setIdleState);
+    })();
+  </script>
+
+
+</body></html>
