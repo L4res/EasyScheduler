@@ -141,7 +141,7 @@ ${customCss}
       <!-- App Header -->
       <header class="flex items-center justify-between gap-gutter-md px-1">
         <div class="flex items-center gap-gutter-md">
-          <div class="tactile-chip flex h-12 w-12 shrink-0 items-center justify-center rounded-md border-2 border-light-outline bg-brand-coral text-ink">
+          <div id="repo-logo" class="tactile-chip flex h-12 w-12 shrink-0 items-center justify-center rounded-md border-2 border-light-outline bg-brand-coral text-ink cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-outline" role="link" tabindex="0" aria-label="Open Easy Scheduler on GitHub" title="Easy Scheduler on GitHub">
             <span class="material-symbols-outlined text-headline-md" aria-hidden="true">schedule</span>
           </div>
           <div class="flex flex-col">
@@ -435,6 +435,22 @@ ${customCss}
       });
 
       btnCancel.addEventListener('click', () => setIdleState(true));
+
+      const repoLogo = document.getElementById('repo-logo');
+      if (repoLogo) {
+        const openRepo = () => {
+          if (window.ipc && window.ipc.postMessage) {
+            window.ipc.postMessage(JSON.stringify({ type: 'open_repo' }));
+          }
+        };
+        repoLogo.addEventListener('click', openRepo);
+        repoLogo.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            openRepo();
+          }
+        });
+      }
     })();
   </script>
 </body>
